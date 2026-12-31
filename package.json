@@ -1,0 +1,19 @@
+{
+  "name": "milk67",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.mjs",
+    "map:refresh": "node tools/get.cjs && node tools/map.cjs"
+  },
+  "devDependencies": {
+    "topojson-client": "3.1.0",
+    "topojson-server": "3.0.1",
+    "topojson-simplify": "3.0.3",
+    "polygon-clipping": "0.15.7"
+  }
+}
