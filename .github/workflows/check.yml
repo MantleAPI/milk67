@@ -1,0 +1,43 @@
+name: Game checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node test.mjs
+      - name: Verify independent players using local SQLite
+        run: |
+          GAME_DB=:memory: node server.mjs &
+          curl -sf --retry 5 --retry-connrefused http://127.0.0.1:6767/ -o /dev/null
+          node tools/pair.mjs 6767
+  anonymous-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public game and anonymous seven-continent state
+        run: |
+          node --input-type=module <<'NODE'
+          const url='https://milk67-world-2027.honedfennel64.chatgpt.site'
+          for(const path of ['/','/api/game','/world.json']){
+            const r=await fetch(url+path,{redirect:'manual'})
+            console.log(path,r.status,r.headers.get('content-type'))
+            if(!r.ok)throw Error('Game not accessible')
+            if(path==='/api/game'){
+              const data=await r.json()
+              if(data.p!==null||data.zones?.length!==7)throw Error('Unexpected public state')
+            }
+            if(path==='/world.json'&&(await r.json()).length!==7)throw Error('Unexpected outlines')
+          }
+          NODE
