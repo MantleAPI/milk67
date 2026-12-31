@@ -14,7 +14,7 @@
 
 ## 本机运行
 
-使用 Node.js 24 或更新版本。游戏运行不需要 npm 依赖。克隆后在项目根目录运行
+使用 Node.js 24 或更新版本。游戏运行不需要 npm 依赖。Windows 解压后可双击 `start-local.cmd`，保持命令窗口打开。也可以在项目根目录运行
 
 ```sh
 node test.mjs

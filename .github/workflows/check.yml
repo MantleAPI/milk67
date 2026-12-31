@@ -41,3 +41,26 @@ jobs:
             if(path==='/world.json'&&(await r.json()).length!==7)throw Error('Unexpected outlines')
           }
           NODE
+      - name: Verify Cookie continuity and pack cooldown with a fresh browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/probe" playwright-core@1.56.1 --ignore-scripts --no-audit --no-fund
+          cd "$RUNNER_TEMP/probe"
+          node --input-type=module <<'NODE'
+          import {chromium} from 'playwright-core'
+          const browser=await chromium.launch({channel:'chrome',headless:true})
+          try {
+            const p=await browser.newPage()
+            p.setDefaultTimeout(15000)
+            p.on('pageerror',e=>console.log('Page error:',e.name))
+            p.on('response',r=>{if(r.url().endsWith('/api/game')) console.log('game',r.request().method(),r.status())})
+            await p.goto('https://milk67-world-2027.honedfennel64.chatgpt.site/')
+            await p.locator('.region').last().click()
+            await p.locator('#normal').click()
+            await p.locator('.reward-grid').waitFor()
+            if(await p.locator('.reward-grid .card').count()!==10)throw Error('Expected ten cards')
+            await p.reload()
+            await p.locator('#normal:disabled').waitFor()
+            if(await p.locator('.tabbar i').textContent()!=='10')throw Error('Unexpected hand size')
+            console.log('Anonymous player pack and reload passed without changing shared resources.')
+          } finally {await browser.close()}
+          NODE
